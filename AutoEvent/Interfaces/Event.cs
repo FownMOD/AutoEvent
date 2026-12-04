@@ -114,11 +114,6 @@ namespace AutoEvent.Interfaces
     /// <param name="checkIfAutomatic">Should the audio abide by <see cref="SoundInfo.StartAutomatically"/></param>
     protected void StartAudio(bool checkIfAutomatic = false)
     {
-        DebugLogger.LogDebug($"Starting Audio: " +
-                                 $"{(this is IEventSound s ? "true, " + 
-                                 $"{(!string.IsNullOrEmpty(s.SoundInfo.SoundName)? "true" : "false")}, " +
-                                 $"{(!checkIfAutomatic ? "true" : "false")}, " +
-                                 $"{(s.SoundInfo.StartAutomatically ? "true" : "false")}" : "false")}");
         if (this is IEventSound sound && !string.IsNullOrEmpty(sound.SoundInfo.SoundName) && (!checkIfAutomatic || sound.SoundInfo.StartAutomatically))
         {
             sound.SoundInfo.AudioPlayer = Extensions.PlayAudio(sound.SoundInfo.SoundName, sound.SoundInfo.Volume, sound.SoundInfo.Loop);
@@ -144,11 +139,6 @@ namespace AutoEvent.Interfaces
 
     protected void SpawnMap(bool checkIfAutomatic = false)
     {
-        DebugLogger.LogDebug($"Spawning Map: " +
-                             $"{(this is IEventMap m ? "true, " + 
-                             $"{(!string.IsNullOrEmpty(m.MapInfo.MapName)? "true" : "false")}, " +
-                             $"{(!checkIfAutomatic ? "true" : "false")}, " +
-                             $"{(m.MapInfo.SpawnAutomatically ? "true" : "false")}" : "false")}");
         if (this is IEventMap map && !string.IsNullOrEmpty(map.MapInfo.MapName) && (!checkIfAutomatic || map.MapInfo.SpawnAutomatically))
         {
             map.MapInfo.Map = Extensions.LoadMap(map.MapInfo.MapName, map.MapInfo.Position,  map.MapInfo.MapRotation, map.MapInfo.Scale);
@@ -265,7 +255,7 @@ namespace AutoEvent.Interfaces
                 seasonFlags = 0;
             }
             
-            List<MapChance> maps = new();
+            List<MapChance> maps = new List<MapChance>();
             foreach (var map in this.InternalConfig.AvailableMaps)
             {
                 if (map.SeasonFlag == seasonFlags)

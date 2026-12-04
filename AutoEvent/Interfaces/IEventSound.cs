@@ -1,6 +1,8 @@
-﻿namespace AutoEvent.Interfaces;
-
-public interface IEventSound
+﻿namespace AutoEvent.Interfaces
 {
-    SoundInfo SoundInfo { get; set; }
+    public interface IEventSound
+    {
+        SoundInfo SoundInfo { get; set; }
+    }
 }
+

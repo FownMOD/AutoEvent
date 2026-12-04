@@ -1,90 +1,92 @@
-﻿using System;
+﻿using LabApi.Features.Console;
+using System;
 using System.Collections.Generic;
 using System.IO;
-using Exiled.API.Features;
 
-namespace AutoEvent;
-public class DebugLogger
+namespace AutoEvent
 {
-    public static DebugLogger Singleton;
-    private string _filePath;
-    private static bool _loaded = false;
-    public static bool Debug = false;
-    public static bool WriteDirectly = false;
-    private List<string> _debugLogs;
-    public DebugLogger(bool writeDirectly)
+    public class DebugLogger
     {
-        Singleton = this;
-        WriteDirectly = writeDirectly;
-        _debugLogs = new List<string>();
-        _loaded = true;
-
-        if (!Directory.Exists(AutoEvent.BaseConfigPath))
+        public static DebugLogger Singleton;
+        private string _filePath;
+        private static bool _loaded = false;
+        public static bool Debug = false;
+        public static bool WriteDirectly = false;
+        private List<string> _debugLogs;
+        public DebugLogger(bool writeDirectly)
         {
-            Directory.CreateDirectory(AutoEvent.BaseConfigPath);
-        }
+            Singleton = this;
+            WriteDirectly = writeDirectly;
+            _debugLogs = new List<string>();
+            _loaded = true;
 
-        try
-        {
-            _filePath = Path.Combine(AutoEvent.BaseConfigPath, "debug-output.log");
-            if (WriteDirectly)
+            if (!Directory.Exists(AutoEvent.BaseConfigPath))
             {
-                DebugLogger.LogDebug($"Writing debug output directly to \"{_filePath}\"");
-                if (File.Exists(_filePath))
+                Directory.CreateDirectory(AutoEvent.BaseConfigPath);
+            }
+
+            try
+            {
+                _filePath = Path.Combine(AutoEvent.BaseConfigPath, "debug-output.log");
+                if (WriteDirectly)
                 {
-                    File.Delete(_filePath);
+                    DebugLogger.LogDebug($"Writing debug output directly to \"{_filePath}\"");
+                    if (File.Exists(_filePath))
+                    {
+                        File.Delete(_filePath);
+                    }
+
+                    File.Create(_filePath).Close();
                 }
-
-                File.Create(_filePath).Close();
+            }
+            catch (Exception e)
+            {
+                DebugLogger.LogDebug($"An error has occured while trying to create a debug log.", LogLevel.Warn, true);
+                DebugLogger.LogDebug($"{e}");
             }
         }
-        catch (Exception e)
+
+        public static void LogDebug(string input, LogLevel level = LogLevel.Debug, bool outputIfNotDebug = false)
         {
-            DebugLogger.LogDebug($"An error has occured while trying to create a debug log.", LogLevel.Warn, true);
-            DebugLogger.LogDebug($"{e}");
+            if (_loaded)
+            {
+                string log = $"[{level.ToString()}] {(!outputIfNotDebug ? "[Hidden] " : "")}" + input;
+                if (!WriteDirectly)
+                {
+                    Singleton._debugLogs.Add(log);
+                }
+                else
+                {
+                    File.AppendAllText(Singleton._filePath, "\n" + log);
+                }
+            }
+
+            if (outputIfNotDebug || DebugLogger.Debug)
+            {
+                switch (level)
+                {
+                    case LogLevel.Debug:
+                        Logger.Debug(input);
+                        break;
+                    case LogLevel.Error:
+                        Logger.Error(input);
+                        break;
+                    case LogLevel.Info:
+                        Logger.Info(input);
+                        break;
+                    case LogLevel.Warn:
+                        Logger.Warn(input);
+                        break;
+                }
+            }
         }
     }
-    
-    public static void LogDebug(string input, LogLevel level = LogLevel.Debug, bool outputIfNotDebug = false)
+
+    public enum LogLevel
     {
-        if (_loaded)
-        {
-            string log = $"[{level.ToString()}] {(!outputIfNotDebug ? "[Hidden] ": "")}" + input;
-            if (!WriteDirectly)
-            {
-                Singleton._debugLogs.Add(log);
-            }
-            else
-            {
-                File.AppendAllText(Singleton._filePath, "\n" + log);
-            }
-        }
-            
-        if (outputIfNotDebug || DebugLogger.Debug)
-        {
-            switch (level)
-            {
-                case LogLevel.Debug:
-                    Log.Debug(input);
-                    break;
-                case LogLevel.Error:
-                    Log.Error(input);
-                    break;
-                case LogLevel.Info:
-                    Log.Info(input);
-                    break;
-                case LogLevel.Warn:
-                    Log.Warn(input);
-                    break;
-            }
-        }
+        Debug = 0,
+        Warn = 1,
+        Error = 2,
+        Info = 3,
     }
-}
-
-public enum LogLevel
-{
-    Debug = 0,
-    Warn = 1,
-    Error = 2,
-    Info = 3,
 }

@@ -1,49 +1,50 @@
 ﻿using System;
 using AutoEvent.API.Season.Enum;
 
-namespace AutoEvent.API.Season;
-public class SeasonMethod
+namespace AutoEvent.API.Season
 {
-    /// <summary>
-    /// Get today's festive style
-    /// </summary>
-    /// <returns></returns>
-    public static SeasonStyle GetSeasonStyle()
+    public class SeasonMethod
     {
-        if (_curStyle is not null)
-            return _curStyle;
-
-        SeasonStyle style = null;
-        DateTime curDate = new DateTime(2024, DateTime.Now.Month, DateTime.Now.Day);
-        
-        foreach (SeasonStyle item in _styles)
+        /// <summary>
+        /// Get today's festive style
+        /// </summary>
+        /// <returns></returns>
+        public static SeasonStyle GetSeasonStyle()
         {
-            if (item.FirstDate <= curDate && curDate <= item.LastDate)
+            if (!(_curStyle is null))
+                return _curStyle;
+
+            SeasonStyle style = null;
+            DateTime curDate = new DateTime(2024, DateTime.Now.Month, DateTime.Now.Day);
+
+            foreach (SeasonStyle item in _styles)
             {
-                style = item;
+                if (item.FirstDate <= curDate && curDate <= item.LastDate)
+                {
+                    style = item;
+                }
             }
+
+            style = new SeasonStyle()
+            {
+                PrimaryColor = "#FFFF00",
+                SeasonFlag = 0
+            };
+
+            _curStyle = style;
+            return style;
         }
-        
-        style ??= new SeasonStyle()
+
+        /// <summary>
+        /// Current style
+        /// </summary>
+        private static SeasonStyle _curStyle { get; set; }
+
+        /// <summary>
+        /// All styles are located here
+        /// </summary>
+        private static SeasonStyle[] _styles { get; } =
         {
-            PrimaryColor = "#FFFF00",
-            SeasonFlag = 0
-        };
-
-        _curStyle = style;
-        return style;
-    }
-
-    /// <summary>
-    /// Current style
-    /// </summary>
-    private static SeasonStyle _curStyle { get; set; }
-
-    /// <summary>
-    /// All styles are located here
-    /// </summary>
-    private static SeasonStyle[] _styles { get; } =
-    {
         new SeasonStyle()
         {
             Text = "<size=80><color=#42aaff><b>🎄 MERRY CHRISTMAS 🎄</b></color></size>",
@@ -125,4 +126,5 @@ public class SeasonMethod
             LastDate = new DateTime(2024, 12, 31)
         }
     };
+    }
 }

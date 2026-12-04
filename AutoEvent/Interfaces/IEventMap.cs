@@ -1,6 +1,8 @@
-﻿namespace AutoEvent.Interfaces;
-
-public interface IEventMap
+﻿namespace AutoEvent.Interfaces
 {
-    MapInfo MapInfo { get; set; }
+    public interface IEventMap
+    {
+        MapInfo MapInfo { get; set; }
+    }
 }
+

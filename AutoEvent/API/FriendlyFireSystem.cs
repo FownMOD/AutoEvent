@@ -1,131 +1,99 @@
-﻿using System;
+﻿using AutoEvent.Patches;
+using LabApi.Features.Wrappers;
+using System;
 using System.Linq;
-using CedMod;
-using Exiled.API.Features;
 
-namespace AutoEvent.API;
-public class FriendlyFireSystem
+namespace AutoEvent.API
 {
-    public static bool CedModIsPresent { get; private set; }
-    public static bool IsFriendlyFireEnabledByDefault { get; set; }
-    public static bool FriendlyFireAutoBanDefaultEnabled { get; set; }
-    static FriendlyFireSystem()
+    public class FriendlyFireSystem
     {
-        CedModIsPresent = false;
-        initializeFFSettings();
-        FriendlyFireAutoBanDefaultEnabled = IsFriendlyFireEnabledByDefault;
-    }
-    private static void initializeFFSettings()
-    {
-        if (AppDomain.CurrentDomain.GetAssemblies().Any(x => x.FullName.ToLower().Contains("cedmod")))
+        public static bool CedModIsPresent { get; private set; }
+        public static bool IsFriendlyFireEnabledByDefault { get; set; }
+        public static bool FriendlyFireAutoBanDefaultEnabled { get; set; }
+        static FriendlyFireSystem()
         {
-            DebugLogger.LogDebug("CedMod has been detected.");
-            CedModIsPresent = true;
+            CedModIsPresent = false;
+            initializeFFSettings();
+            FriendlyFireAutoBanDefaultEnabled = IsFriendlyFireEnabledByDefault;
         }
-        else
-            DebugLogger.LogDebug("CedMod has not been detected.");
-    }
+        private static void initializeFFSettings()
+        {
+            if (AppDomain.CurrentDomain.GetAssemblies().Any(x => x.FullName.ToLower().Contains("cedmod")))
+            {
+                DebugLogger.LogDebug("CedMod has been detected.");
+                CedModIsPresent = true;
+            }
+            else
+                DebugLogger.LogDebug("CedMod has not been detected.");
+        }
 
-    public static bool FriendlyFireDetectorIsDisabled
-    {
-        get
+        public static bool FriendlyFireDetectorIsDisabled
+        {
+            get
+            {
+                try
+                {
+
+                    // if basegame detector is not paused - false
+                    return FriendlyFireDetectorPatch.FriendlyFireDetectorIsDisabled;
+                    // Both MUST be off to be considered "paused".
+                }
+                catch
+                {
+                    return false;
+                }
+            }
+        }
+        public static void EnableFriendlyFireDetector()
+        {
+            DebugLogger.LogDebug("Enabling Friendly Fire Detector.");
+            try
+            {
+                FriendlyFireHandlerPatch.PauseDetector = false;
+            }
+            catch { }
+        }
+
+        public static void DisableFriendlyFireDetector()
         {
             try
             {
-                // if cedmod detector is not paused - false
-                if (CedModIsPresent)
-                {
-                    if (!_cedmodFFAutobanIsDisabled())
-                    {
-                        return false;
-                    }
-                }
-
-                // if basegame detector is not paused - false
-                return FriendlyFireConfig.PauseDetector;
-                // Both MUST be off to be considered "paused".
+                DebugLogger.LogDebug("Disabling Friendly Fire Detector.");
+                FriendlyFireHandlerPatch.PauseDetector = true;
             }
-            catch
+            catch { }
+        }
+
+        public static void EnableFriendlyFire()
+        {
+            DebugLogger.LogDebug("Enabling Friendly Fire.");
+
+            Server.FriendlyFire = true;
+        }
+
+        public static void DisableFriendlyFire()
+        {
+            DebugLogger.LogDebug("Disabling Friendly Fire.");
+
+            Server.FriendlyFire = false;
+        }
+
+        public static void RestoreFriendlyFire()
+        {
+            DebugLogger.LogDebug("Restoring Friendly Fire and Detector.");
+            Server.FriendlyFire = IsFriendlyFireEnabledByDefault;
+
+            return; //03.05.2025 fix console errors
+
+            if (FriendlyFireAutoBanDefaultEnabled && FriendlyFireDetectorIsDisabled)
             {
-                return false;
+                EnableFriendlyFireDetector();
             }
-        }
-    }
 
-    private static bool _cedmodFFAutobanIsDisabled()
-    {
-        return FriendlyFireAutoban.AdminDisabled;
-    }
-
-    private static void _cedmodFFDisable()
-    {
-        FriendlyFireAutoban.AdminDisabled = true;
-    }
-
-    private static void _cedmodFFEnable()
-    {
-        FriendlyFireAutoban.AdminDisabled = false;
-    }
-
-    public static void EnableFriendlyFireDetector()
-    {
-        DebugLogger.LogDebug("Enabling Friendly Fire Detector.");
-        try
-        {
-            FriendlyFireConfig.PauseDetector = false;
-
-            if (CedModIsPresent)
+            if (!FriendlyFireAutoBanDefaultEnabled && !FriendlyFireDetectorIsDisabled)
             {
-                _cedmodFFEnable();
+                DisableFriendlyFireDetector();
             }
-        }
-        catch { }
-    }
-
-    public static void DisableFriendlyFireDetector()
-    {
-        try
-        {
-            DebugLogger.LogDebug("Disabling Friendly Fire Detector.");
-            FriendlyFireConfig.PauseDetector = true;
-
-            if (CedModIsPresent)
-            {
-                _cedmodFFDisable();
-            }
-        }
-        catch { }
-    }
-
-    public static void EnableFriendlyFire()
-    {
-        DebugLogger.LogDebug("Enabling Friendly Fire.");
-        
-        Server.FriendlyFire = true;
-    }
-
-    public static void DisableFriendlyFire()
-    {
-        DebugLogger.LogDebug("Disabling Friendly Fire.");
-
-        Server.FriendlyFire = false;
-    }
-
-    public static void RestoreFriendlyFire()
-    {
-        DebugLogger.LogDebug("Restoring Friendly Fire and Detector.");
-        Server.FriendlyFire = IsFriendlyFireEnabledByDefault;
-
-        return; //03.05.2025 fix console errors
-        
-        if (FriendlyFireAutoBanDefaultEnabled && FriendlyFireDetectorIsDisabled)
-        {
-            EnableFriendlyFireDetector();
-        }
-
-        if (!FriendlyFireAutoBanDefaultEnabled && !FriendlyFireDetectorIsDisabled)
-        {
-            DisableFriendlyFireDetector();
         }
     }
 }
